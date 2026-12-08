@@ -7,7 +7,11 @@ import java.sql.Statement;
 
 public class Database {
 
-    private static final String URL = "jdbc:sqlite:library.db";
+    private static final String DEFAULT_URL = "jdbc:sqlite:library.db";
+private static String url = DEFAULT_URL;
+
+public static void setUrl(String newUrl) { url = newUrl; }
+public static void resetUrl() { url = DEFAULT_URL; }
 
     private static final String CREATE_BOOKS = """
         CREATE TABLE IF NOT EXISTS books (
@@ -39,7 +43,7 @@ public class Database {
         """;
 
     public static Connection connect() throws SQLException {
-        Connection conn = DriverManager.getConnection(URL);
+        Connection conn = DriverManager.getConnection(url);
         try (Statement st = conn.createStatement()) {
             st.execute("PRAGMA foreign_keys = ON");
         }
