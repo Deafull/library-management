@@ -5,28 +5,33 @@ public class LibraryManagement2 {
     public static void main(String[] args) {
         try {
             Database.init();
-            BookDAO dao = new BookDAO();
-
-            int id = dao.add(new Book("Clean Code", "Robert C. Martin"));
-            dao.add(new Book("Introduction to Algorithms", "Cormen et al."));
-
-            System.out.println("Todos los libros:");
-            dao.findAll().forEach(System.out::println);
-
-            Book b = dao.findById(id);
-            b.setTitle("Clean Code (2nd copy)");
-            dao.update(b);
-            System.out.println("Actualizado: " + dao.findById(id));
-
-            dao.delete(id);
-            System.out.println("Después de borrar:");
-            dao.findAll().forEach(System.out::println);
+            BookDAO bookDao = new BookDAO();
             MemberDAO memberDao = new MemberDAO();
-memberDao.add(new Member("Ana Pérez", "ana@example.com"));
-System.out.println("Socios:");
-memberDao.findAll().forEach(System.out::println);
-        }
-        catch (Exception e) {
+            LibraryService service = new LibraryService();
+
+            int b1 = bookDao.add(new Book("Clean Code", "Robert C. Martin"));
+            int b2 = bookDao.add(new Book("Introduction to Algorithms", "Cormen et al."));
+            int m1 = memberDao.add(new Member("Ana Pérez", "ana" + System.currentTimeMillis() + "@example.com"));
+
+            int loanId = service.borrowBook(b1, m1);
+            System.out.println("Préstamo creado: " + loanId);
+            System.out.println("Libro después de prestar: " + bookDao.findById(b1));
+
+            try {
+                service.borrowBook(b1, m1); // el libro ya está prestado
+            } catch (LibraryException e) {
+                System.out.println("Error esperado: " + e.getMessage());
+            }
+
+            service.returnBook(loanId);
+            System.out.println("Libro después de devolver: " + bookDao.findById(b1));
+
+            try {
+                service.returnBook(loanId); // ya fue devuelto
+            } catch (LibraryException e) {
+                System.out.println("Error esperado: " + e.getMessage());
+            }
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
