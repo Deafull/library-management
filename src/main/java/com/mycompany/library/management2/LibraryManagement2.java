@@ -21,7 +21,12 @@ public class LibraryManagement2 {
             dao.delete(id);
             System.out.println("Después de borrar:");
             dao.findAll().forEach(System.out::println);
-        } catch (Exception e) {
+            MemberDAO memberDao = new MemberDAO();
+memberDao.add(new Member("Ana Pérez", "ana@example.com"));
+System.out.println("Socios:");
+memberDao.findAll().forEach(System.out::println);
+        }
+        catch (Exception e) {
             e.printStackTrace();
         }
     }
